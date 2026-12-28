@@ -1,18 +1,32 @@
 import "./globals.css";
+import { getLocale } from "next-intl/server";
 import { fontDisplay, fontBody, fontMono } from "@/lib/fonts";
 import { WalletProvider } from "@/lib/wallet";
 import { XmtpProvider } from "@/lib/xmtp/XmtpProvider";
 import { Toaster } from "sonner";
 import NextTopLoader from "nextjs-toploader";
 import { buildThemeBootstrapScript } from "@/lib/theme-bootstrap";
+import { resolveHtmlLang } from "@/lib/html-lang";
+import { routing } from "@/i18n/routing";
 
-export default function RootLayout({
+async function resolveServerLocale(): Promise<string> {
+  try {
+    return resolveHtmlLang(await getLocale());
+  } catch {
+    return routing.defaultLocale;
+  }
+}
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const lang = await resolveServerLocale();
   return (
     <html
+      lang={lang}
+      suppressHydrationWarning
       className={`${fontDisplay.variable} ${fontBody.variable} ${fontMono.variable}`}
     >
       <head>
